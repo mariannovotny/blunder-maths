@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fef7e6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Blunder Maths" />
+  <title>Inspector Blunder's Maths Lab — Year 6 KS2 Reasoning Mysteries</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🕵️</div>
+        <div>
+          <h1 class="brand-title">Blunder's Maths Lab</h1>
+          <div class="brand-sub">Year 6 KS2 Reasoning &amp; Logic Mysteries</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <select id="tierSelect" class="select-pill" aria-label="Difficulty tier">
+          <option value="core">🎯 KS2 Core</option>
+          <option value="gd" selected>🔥 Greater Depth</option>
+          <option value="pmc">🧠 Brain-Twister</option>
+        </select>
+
+        <select id="topicSelect" class="select-pill" aria-label="Maths topic">
+          <option value="all" selected>🎲 All Topics (Mystery)</option>
+          <option value="algebra">⚖️ Algebra Scales</option>
+          <option value="angles">📐 Laser Angles</option>
+          <option value="coordinates">🗺️ 4-Quadrant Grid</option>
+          <option value="geometry">🧱 Area &amp; Perimeter</option>
+          <option value="fractions">🍕 Fractions &amp; Ratio</option>
+          <option value="data">🚌 Timetables &amp; Mean</option>
+          <option value="blunder">🕵️ Spot the Blunder</option>
+          <option value="pmc">🧠 Brain-Twister</option>
+        </select>
+
+        <button class="btn" id="sprintBtn" type="button" title="Toggle 8-minute SATs sprint timer">⏱️ Relaxed</button>
+        <button class="btn btn-primary" id="newCaseBtn" type="button">🎲 New Case</button>
+        <button class="btn btn-gold" id="badgesBtn" type="button">🏆 Badges (<span id="badgeCount">0/8</span>)</button>
+        <button class="btn" id="muteBtn" type="button">🔊 On</button>
+      </div>
+    </header>
+
+    <!-- Case Banner -->
+    <div class="case-banner">
+      <div class="case-banner-left">
+        <span class="case-tag" id="caseTag">CASE FILE</span>
+        <strong class="case-title" id="caseTitle">Loading mystery...</strong>
+      </div>
+      <div class="case-progress-pills" id="missionDots"></div>
+      <div class="timer-pill" id="timerPill" style="display:none;">⏱️ 08:00</div>
+    </div>
+
+    <!-- Main 2-Column Detective Workspace -->
+    <main class="main-grid">
+      <!-- Left: Active Maths Mission + Scratchpad -->
+      <section class="mission-card">
+        <!-- Mobile Compact Inspector Bar (<= 920px) -->
+        <div class="mobile-inspector-bar">
+          <div class="mobile-blunder-avatar" id="mobileBlunderAvatar"></div>
+          <div class="mobile-blunder-bubble" id="mobileBlunderBubble">Sharpen your brain, Junior Detective!</div>
+          <div class="mobile-score-pill" id="mobileScorePill">1/5 • ⭐0</div>
+        </div>
+
+        <div class="mission-head">
+          <div class="mission-badges">
+            <span class="pill-accent" id="missionTitle">⚖️ Mission</span>
+            <span class="pill-muted" id="missionTierPill">Greater Depth</span>
+          </div>
+          <div class="tries-pill" id="triesPill" title="Attempts remaining for this mission">Tries: ❤️❤️</div>
+        </div>
+
+        <p class="mission-prompt" id="missionPrompt">Loading...</p>
+
+        <!-- Dynamic Visual Stage (SVG diagrams, interactive coordinate grid, or Blunder's 3-step notebook!) -->
+        <div class="visual-stage" id="visualStage"></div>
+
+        <!-- Answer Input Area -->
+        <div class="answer-area" id="answerArea"></div>
+
+        <!-- Feedback / Trap Radar / Worked Solution Box -->
+        <div class="feedback-box" id="feedbackBox"></div>
+
+        <!-- Built-in Working-Out Scratchpad Drawer -->
+        <div class="scratch-wrap">
+          <div class="scratch-header">
+            <button class="tool-btn" id="toggleScratchBtn" type="button">✏️ Show Working-Out Scratchpad</button>
+            <div class="scratch-controls" id="scratchControls" style="display:none;">
+              <button class="tool-btn" id="clearScratchBtn" type="button">🧹 Clear Pad</button>
+            </div>
+          </div>
+          <div class="scratch-body" id="scratchBody" style="display:none;">
+            <canvas id="scratchCanvas" width="600" height="175" aria-label="Working out scratchpad"></canvas>
+            <div class="scratch-tip">Draw working out with your finger, stylus, or mouse!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Inspector Blunder + Live 6-Suspect Elimination Board -->
+      <aside class="side-card">
+        <div class="blunder-card">
+          <div class="blunder-avatar" id="blunderAvatar" title="Tap Inspector Blunder!"></div>
+          <div class="blunder-speech">
+            <div class="blunder-name">Inspector Blunder</div>
+            <div class="speech-bubble" id="blunderBubble">I'm 99% sure 2 + 2 = 22!</div>
+          </div>
+        </div>
+
+        <div class="forensic-clue-banner" id="forensicBanner">
+          <div class="fc-label">🔎 Latest Forensic Clue</div>
+          <div class="fc-text" id="forensicText">Solve Mission 1 to eliminate the first innocent suspect!</div>
+        </div>
+
+        <div class="suspects-head">
+          <h2>Suspect Board</h2>
+          <span class="suspects-rem" id="suspectsRemaining">6 suspects left</span>
+        </div>
+        <div class="suspect-grid" id="suspectGrid"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Case Solved Modal -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="victoryHeading">🚨 CASE SOLVED!</h2>
+        <button class="close-btn" data-close="victoryModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="culprit-reveal" id="culpritReveal"></div>
+      <div class="victory-stats" id="victoryStats"></div>
+      <div id="newBadgesWrap"></div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="nextCaseBtn" type="button">🕵️ Next Mystery Case →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Badges Modal -->
+  <div class="modal-backdrop" id="badgesModal" role="dialog" aria-modal="true" aria-labelledby="badgesHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="badgesHeading">🏆 Detective Trophy Cabinet</h2>
+        <button class="close-btn" data-close="badgesModal" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-sub" id="badgesSub">Solve Year 6 reasoning &amp; logic missions cleanly to unlock all 8 Detective Badges!</p>
+      <div class="badge-grid" id="badgeGrid"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" data-close="badgesModal" type="button">Back to Case!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/cases.js"></script>
+  <script src="engine/sound.js"></script>
+  <script src="engine/generators.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
